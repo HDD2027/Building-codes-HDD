@@ -1,0 +1,5 @@
+# Netlify configuration for the Harris Code Center prototype.
+# The prototype is a static site with no build step, so the publish folder is the repository root.
+
+[build]
+  publish = "."
