@@ -20,7 +20,7 @@ h1{font-size:1.6em;margin:0 0 .4em}h2{font-size:1.25em;margin:.2em 0 .6em}h3{fon
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.field.wide{grid-column:1/-1}
+.field.wide,.wide{grid-column:1/-1}
 label{font-weight:600;font-size:.92em}
 input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);width:100%}
 textarea{resize:vertical}
@@ -42,6 +42,7 @@ tr.click:hover td{background:rgba(127,127,127,.09)}
 .small-text{font-size:.88em}
 .notice{border-left:4px solid var(--warn);background:rgba(138,93,0,.1);padding:8px 12px;border-radius:4px;margin-bottom:14px}
 .empty{color:var(--muted);padding:12px 0}
+.table-wrap{overflow-x:auto}
 mark{background:#ffe27a;color:#111;border-radius:2px}
 .reader{font-family:Georgia,serif;font-size:calc(var(--fs) + 1px);max-width:75ch;white-space:pre-wrap}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}

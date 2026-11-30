@@ -5,6 +5,7 @@ Internal building-code research and construction-documentation tool for Harris D
 ## What it does now
 
 - **Projects:** project information, a 19-category compliance checklist with status and notes, open questions, project notes, and a printable preliminary report.
+- **Code Navigator:** an index of the ICC I-code family for 2018–2027 (11 publications, four editions). Each entry links to ICC's own viewer. It contains no code text, and you can keep notes against each publication and edition.
 - **Code Library:** add code documents you own (PDF, TXT, MD, HTML, or pasted text), then search them with highlighted results. Every result shows its verification status and source, and you can save excerpts to notes.
 - **Jurisdictions:** a full record per jurisdiction, including adopted codes, amendments, effective dates, sources, and verification status. A Verified status requires a verification date and a source link.
 - **Wall Assemblies:** layer-by-layer builder (exterior to interior) with thickness totals, a proportional layer bar, reordering, duplication, and CSV export. Fire ratings and STC values require a source before they can be saved.

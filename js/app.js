@@ -8,6 +8,7 @@
     ["home", "Home"],
     ["projects", "Projects"],
     ["code", "Code Library"],
+    ["navigator", "Code Navigator"],
     ["jurisdictions", "Jurisdictions"],
     ["assemblies", "Wall Assemblies"],
     ["details", "Construction Details"],
