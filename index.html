@@ -1,103 +1,31 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Harris Code Center — Phase 1 Prototype</title>
-<style>
-:root{--accent:#1f5fbf;--nav:#14213d;--bg:#f4f6f9;--surface:#fff;--text:#1a2233;--muted:#5b6578;--line:#dde2ea;--fs:16px;--ff:Inter,Arial,sans-serif}
-[data-theme=dark]{--bg:#0f1420;--surface:#171f2e;--text:#e6ebf4;--muted:#9aa6bb;--line:#2a3447;--nav:#0a0f19}
-*{box-sizing:border-box}body{margin:0;font-family:var(--ff);font-size:var(--fs);background:var(--bg);color:var(--text)}
-header{background:var(--nav);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center}
-header input{flex:1;max-width:560px;padding:8px 10px;border-radius:6px;border:1px solid #334;background:#fff;color:#111;font:inherit}
-.wrap{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 56px)}
-nav{background:var(--nav);color:#cdd6e6;padding:8px 0}
-nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:8px 16px;cursor:pointer;font:inherit}
-nav button[aria-current=page]{background:var(--accent);color:#fff}
-nav button.soon{opacity:.55}
-main{padding:20px;max-width:1100px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
-.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--line);color:var(--text);margin-right:4px}
-.warn{border-left:4px solid #c98a00;padding:8px 12px;background:rgba(201,138,0,.12);border-radius:4px;font-size:14px}
-.grid{display:grid;grid-template-columns:200px 1fr;gap:16px}
-.result{cursor:pointer}.result:hover,.result.sel{border-color:var(--accent)}
-button.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
-button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
-mark{background:#ffe27a;color:#111}
-textarea,select,input[type=text]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
-.muted{color:var(--muted);font-size:14px}
-.reader{font-family:Georgia,serif;line-height:var(--lh,1.6);font-size:var(--rfs,17px);max-width:var(--rw,70ch)}
-h2{margin-top:0}
-</style></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Harris Code Center</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
 <body>
-<header><strong>Harris Code Center</strong><input id="q" type="search" placeholder="Search code, jurisdictions, details… (try: ceiling, stair, fire)" aria-label="Global search"><span class="badge">PROTOTYPE</span></header>
-<div class="wrap">
-<nav id="nav" aria-label="Main"></nav>
-<main id="view"></main>
+<a class="skip" href="#view">Skip to content</a>
+<header class="topbar no-print">
+  <div class="brand">Harris Code Center</div>
+  <input id="globalSearch" type="search" placeholder="Search your code library…" aria-label="Search code library">
+  <span class="pill" id="storeStatus">Starting…</span>
+</header>
+<div class="layout">
+  <nav id="nav" class="nav no-print" aria-label="Main navigation"></nav>
+  <main id="view" class="main" tabindex="-1"></main>
 </div>
-<script>
-const PAGES=[["home","Home Dashboard",1],["search","Code Search",1],["reader","Code Reader",1],["juris","Jurisdictions",0],["ai","AI Code Assistant",0],["compare","Code Comparison",0],["details","Construction Details",1],["walls","Wall Assemblies",0],["fire","Fire-Rated Assemblies",0],["compliance","Project Compliance",0],["drawings","Drawing Review",0],["revit","Revit Integration",0],["saved","Saved Research",1],["library","Company Library",0],["updates","Code Updates",0],["admin","Administration",0],["settings","Settings",1]];
-// PLACEHOLDER RECORDS. Titles and text are illustrative only. Not code text. Section numbers are unverified.
-const SAMPLE=[
-{id:1,pub:"Sample Model Code (placeholder)",ed:"[edition — unverified]",ch:"Chapter [TBD]",sec:"[section — unverified]",title:"Sample: habitable room ceiling height",topic:"Interior",jur:"Not selected",status:"Needs Verification",text:"PLACEHOLDER. This record shows the layout only. The required minimum must be entered from an adopted, verified source."},
-{id:2,pub:"Sample Model Code (placeholder)",ed:"[edition — unverified]",ch:"Chapter [TBD]",sec:"[section — unverified]",title:"Sample: stairway width",topic:"Egress",fig:"stair",jur:"Not selected",status:"Needs Verification",text:"PLACEHOLDER. Stair width requirements vary by occupancy, edition, and local amendment. Verify before use."},
-{id:3,pub:"Sample Model Code (placeholder)",ed:"[edition — unverified]",ch:"Chapter [TBD]",sec:"[section — unverified]",title:"Sample: fire-resistance rating for a wall assembly",topic:"Fire",fig:"wall",jur:"Not selected",status:"Needs Verification",text:"PLACEHOLDER. Do not assign a rating from similar-looking materials. Check the tested assembly documentation."},
-{id:4,pub:"Sample Accessibility Standard (placeholder)",ed:"[edition — unverified]",ch:"[TBD]",sec:"[section — unverified]",title:"Sample: accessible restroom clearances",topic:"Accessibility",jur:"Not selected",status:"Needs Verification",text:"PLACEHOLDER. Clearance values must come from the adopted standard for the jurisdiction."},
-{id:5,pub:"Sample Plumbing Code (placeholder)",ed:"[edition — unverified]",ch:"[TBD]",sec:"[section — unverified]",title:"Sample: drain size for a bathtub",topic:"Plumbing",jur:"Not selected",status:"Needs Verification",text:"PLACEHOLDER. Drain sizing must be confirmed against the adopted plumbing code."}
-];
-const S={page:"home",theme:"system",font:"Inter",fs:"Medium",accent:"#1f5fbf",density:"comfortable",sel:null,q:"",pub:"",topic:"",status:"",
-  bm:[],notes:{},saved:[]};
-try{Object.assign(S,JSON.parse(localStorage.getItem("hcc")||"{}"))}catch(e){}
-function save(){try{localStorage.setItem("hcc",JSON.stringify(S))}catch(e){}}
-const FS={Small:14,Medium:16,Large:18,"Extra Large":20,"Extra Small":13};
-function applyTheme(){const dark=S.theme==="dark"||(S.theme==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.theme=dark?"dark":"light";
-  const r=document.documentElement.style;r.setProperty("--accent",S.accent);r.setProperty("--ff",S.font+",Arial,sans-serif");r.setProperty("--fs",(FS[S.fs]||16)+"px");
-  r.setProperty("--rfs",((FS[S.fs]||16)+2)+"px");r.setProperty("--lh",S.density==="compact"?"1.35":S.density==="spacious"?"1.9":"1.6")}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function hl(s,q){s=esc(s);if(!q)return s;const re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");return s.replace(re,"<mark>$1</mark>")}
-function go(p){S.page=p;save();render()}
-function results(){const q=S.q.toLowerCase();return SAMPLE.filter(r=>(!q||(r.title+" "+r.text+" "+r.topic).toLowerCase().includes(q))&&(!S.pub||r.pub===S.pub)&&(!S.topic||r.topic===S.topic)&&(!S.status||r.status===S.status))}
-function render(){applyTheme();
-  document.getElementById("nav").innerHTML=PAGES.map(([id,l,live])=>`<button ${S.page===id?'aria-current="page"':""} class="${live?"":"soon"}" onclick="go('${id}')">${l}${live?"":" ·"}</button>`).join("");
-  const v=document.getElementById("view");const f={home,search,reader,saved,settings,details,soon}[S.page==="home"?"home":S.page==="search"?"search":S.page==="reader"?"reader":S.page==="saved"?"saved":S.page==="settings"?"settings":S.page==="details"?"details":"soon"];
-  v.innerHTML=f(); if(S.page==="search"){const i=document.getElementById("sq");}
-}
-const FIG={wall:`<figure><svg style="width:100%;height:auto;color:var(--text)" viewBox="0 0 700 280" role="img" aria-label="Exterior wall section showing layers from exterior to interior"><rect x="60" y="40" width="34" height="200" fill="#c8b48f" stroke="#333"/><rect x="94" y="40" width="4" height="200" fill="#333"/><rect x="98" y="40" width="16" height="200" fill="#9fb6cc" stroke="#333"/><rect x="114" y="40" width="92" height="200" fill="#f7f2d6" stroke="#333"/><rect x="114" y="40" width="8" height="200" fill="#8a6a3f"/><rect x="198" y="40" width="8" height="200" fill="#8a6a3f"/><rect x="206" y="40" width="14" height="200" fill="#e6e9ec" stroke="#333"/><g stroke="#555"><line x1="77" y1="60" x2="345" y2="44"/><line x1="102" y1="100" x2="345" y2="94"/><line x1="106" y1="140" x2="345" y2="144"/><line x1="160" y1="180" x2="345" y2="194"/><line x1="213" y1="220" x2="345" y2="244"/></g><g font-size="13" fill="currentColor"><text x="350" y="48">1  Exterior cladding — select and verify</text><text x="350" y="98">2  Air / weather-resistive barrier — verify product</text><text x="350" y="148">3  Exterior sheathing — verify</text><text x="350" y="198">4  Stud cavity and insulation — verify</text><text x="350" y="248">5  Interior gypsum board — verify</text><text x="60" y="262" font-size="12">EXTERIOR</text><text x="200" y="262" font-size="12">INTERIOR</text></g></svg><figcaption class="muted">Preliminary Harris illustration, not a construction document. It shows layer order only. No thicknesses, products, or fire ratings are specified.</figcaption></figure>`,stair:`<figure><svg style="width:100%;height:auto;color:var(--text)" viewBox="0 0 700 280" role="img" aria-label="Stair section profile"><polygon points="40,240 40,200 90,200 90,160 140,160 140,120 190,120 190,80 240,80 240,40 290,40 290,240" fill="#e4e9f0" stroke="#333" stroke-width="2"/><line x1="20" y1="240" x2="320" y2="240" stroke="#333" stroke-width="4"/><line x1="292" y1="60" x2="336" y2="56" stroke="#1f5fbf"/><line x1="292" y1="90" x2="336" y2="86" stroke="#1f5fbf"/><line x1="196" y1="250" x2="336" y2="116" stroke="#1f5fbf"/><g font-size="13" fill="currentColor"><text x="340" y="60">Riser height: placeholder, verify against code</text><text x="340" y="90">Tread depth: placeholder, verify against code</text><text x="340" y="120">Stair width: placeholder, verify against code</text><text x="340" y="150">Handrail and guard: detail separately, verify</text></g></svg><figcaption class="muted">Preliminary Harris illustration, not a construction document. Dimensions are placeholders to verify against the adopted code.</figcaption></figure>`};
-function details(){return `<div class="card"><h2>Construction Details</h2><div class="warn">PRELIMINARY. These are original illustrative sketches, not approved details. Materials, dimensions, and ratings must be verified by a qualified professional.</div></div><div class="card"><h3>Exterior wall section (layer order)</h3>${FIG.wall}</div><div class="card"><h3>Stair section (profile)</h3>${FIG.stair}</div>`}
-function soon(){const p=PAGES.find(x=>x[0]===S.page);return `<div class="card"><h2>${p[1]}</h2><p>Not built yet in this prototype. Planned for a later phase. Nothing here connects to a real data source.</p><span class="badge">UNAVAILABLE</span></div>`}
-function home(){return `<div class="card"><h2>Home Dashboard</h2><p class="muted">Prototype: sample data only.</p>
-<div class="warn">All records are placeholders for layout testing. Do not use them as code, jurisdiction, or compliance information.</div></div>
-<div class="card"><h3>Quick actions</h3><button class="btn" onclick="go('search')">Open Code Search</button> <button class="ghost" onclick="go('settings')">Appearance settings</button></div>
-<div class="card"><h3>Saved searches</h3>${S.saved.length?S.saved.map(s=>`<div><button class="ghost" onclick="S.q='${esc(s)}';go('search')">${esc(s)}</button></div>`).join(""):'<span class="muted">None yet.</span>'}</div>`}
-function search(){const rs=results();const pubs=[...new Set(SAMPLE.map(r=>r.pub))],tops=[...new Set(SAMPLE.map(r=>r.topic))];
-  return `<div class="card"><h2>Code Search</h2><div class="grid"><aside>
-<label class="muted">Publication<br><select id="fp" onchange="S.pub=this.value;render()"><option value="">All</option>${pubs.map(p=>`<option ${S.pub===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label><br><br>
-<label class="muted">Topic<br><select onchange="S.topic=this.value;render()"><option value="">All</option>${tops.map(p=>`<option ${S.topic===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label><br><br>
-<label class="muted">Verification<br><select onchange="S.status=this.value;render()"><option value="">All</option><option>Needs Verification</option></select></label><br><br>
-<button class="ghost" onclick="if(S.q){S.saved.push(S.q);save();render()}">Save this search</button></aside>
-<section><p class="muted">${rs.length} placeholder result(s) for “${esc(S.q)||"all"}”</p>
-${rs.map(r=>`<div class="card result ${S.sel===r.id?"sel":""}" onclick="S.sel=${r.id};S.page='reader';save();render()"><span class="badge">${esc(r.pub)}</span><span class="badge">${esc(r.status)}</span><div><strong>${hl(r.title,S.q)}</strong></div><div class="muted">${esc(r.sec)} · ${esc(r.ed)}</div></div>`).join("")||'<p class="muted">No matches.</p>'}
-</section></div></div>`}
-function reader(){const r=SAMPLE.find(x=>x.id===S.sel)||SAMPLE[0];const bm=S.bm.includes(r.id);
-  return `<div class="card"><h2>${esc(r.title)}</h2>
-<p><span class="badge">${esc(r.pub)}</span><span class="badge">${esc(r.ed)}</span><span class="badge">Verification: ${esc(r.status)}</span></p>
-<div class="reader">${r.fig?FIG[r.fig]:""}<p>${esc(r.text)}</p></div>
-<p class="muted">Source: none verified. This is a placeholder, not official code text.</p>
-<button class="ghost" onclick="toggleBm(${r.id})">${bm?"Remove bookmark":"Bookmark"}</button></div>
-<div class="card"><label>Private note<br><textarea rows="4" style="width:100%" oninput="S.notes[${r.id}]=this.value;save()">${esc(S.notes[r.id]||"")}</textarea></label></div>`}
-function toggleBm(id){S.bm=S.bm.includes(id)?S.bm.filter(x=>x!==id):[...S.bm,id];save();render()}
-function saved(){return `<div class="card"><h2>Saved Research</h2><h3>Bookmarks</h3>${S.bm.map(id=>{const r=SAMPLE.find(x=>x.id===id);return `<div><button class="ghost" onclick="S.sel=${id};go('reader')">${esc(r.title)}</button></div>`}).join("")||'<span class="muted">None yet.</span>'}
-<h3>Saved searches</h3>${S.saved.map(s=>`<div><button class="ghost" onclick="S.q='${esc(s)}';go('search')">${esc(s)}</button></div>`).join("")||'<span class="muted">None yet.</span>'}</div>`}
-function settings(){const acc=[["Blue","#1f5fbf"],["Navy","#14213d"],["Teal","#0f7c7c"],["Green","#2e7d32"],["Purple","#6a3fb5"],["Orange","#c75b12"],["Red","#b3261e"]];
-  const opt=(k,arr)=>arr.map(a=>`<option ${S[k]===a?"selected":""}>${a}</option>`).join("");
-  return `<div class="card"><h2>Settings</h2><p class="muted">Saved in this browser only. Organization defaults are not built yet.</p>
-<p><label>Theme <select onchange="S.theme=this.value;save();render()">${opt("theme",["system","light","dark"])}</select></label></p>
-<p><label>Font <select onchange="S.font=this.value;save();render()">${opt("font",["Inter","Roboto","Arial","Open Sans","Source Sans 3"])}</select></label></p>
-<p><label>Text size <select onchange="S.fs=this.value;save();render()">${opt("fs",["Extra Small","Small","Medium","Large","Extra Large"])}</select></label></p>
-<p><label>Density <select onchange="S.density=this.value;save();render()">${opt("density",["compact","comfortable","spacious"])}</select></label></p>
-<p>Accent: ${acc.map(([n,c])=>`<button class="ghost" style="border-color:${c};color:${c}" onclick="S.accent='${c}';save();render()">${n}</button>`).join(" ")}</p>
-<p><label>Custom hex <input type="text" value="${esc(S.accent)}" onchange="if(/^#[0-9a-f]{6}$/i.test(this.value)){S.accent=this.value;save();render()}else alert2()"></label></p>
-<p><button class="btn" onclick="Object.assign(S,{theme:'system',font:'Inter',fs:'Medium',accent:'#1f5fbf',density:'comfortable'});save();render()">Restore defaults</button></p></div>`}
-function alert2(){document.getElementById("view").insertAdjacentHTML("afterbegin",'<div class="warn">Enter a 6-digit hex color, such as #1f5fbf.</div>')}
-document.getElementById("q").addEventListener("input",e=>{S.q=e.target.value;S.page="search";save();render();const i=document.getElementById("q");i.focus();i.setSelectionRange(i.value.length,i.value.length)});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
-render();
-</script></body></html>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" class="modal" hidden></div>
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views-projects.js"></script>
+<script src="js/views-code.js"></script>
+<script src="js/views-library.js"></script>
+<script src="js/views-misc.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
